@@ -14,14 +14,24 @@
 
         <!-- Set the background colour of the document -->
         <style>
+            html {
+              height: 100%;
+            }
             body {
               background: #000000;
               color:#cccccc;
               margin: 0px;
               padding: 0px;
               border: 0px;
+              min-height: 100vh;
+              display: flex;
+              align-items: center;
+              justify-content: center;
             }
             canvas {
+                      display: block;
+                      max-width: 100vw;
+                      max-height: 100vh;
                       image-rendering: optimizeSpeed;
                       -webkit-interpolation-mode: nearest-neighbor;
                       -ms-touch-action: none;
