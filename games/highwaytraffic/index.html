@@ -1,257 +1,203 @@
 <!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Highway Traffic - FreezeNova</title>
-	
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-	<base href="https://cdn.jsdelivr.net/gh/wgfwpnew/assetsasd@a668ab7f0d8bab3aad57acf6cb23712e2eed23d1/highwaytraffic/">
-	
-    <script src="TemplateData/UnityProgress.js"></script>  
-    <script src="Build/UnityLoader.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highway Traffic - FreezeNova</title>
 
-	
-<style type="text/css">
-	body {
-	  overflow: hidden;
-	}
+<style>
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #231f20;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#gameContainer {
+    position: absolute;
+    inset: 0;
+}
+
+#loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #231f20;
+    z-index: 100;
+    gap: 16px;
+}
+
+#progress {
+    width: min(350px, 80vw);
+    height: 8px;
+    background: #444;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#bar {
+    width: 0%;
+    height: 100%;
+    background: white;
+    transition: width .2s;
+}
 </style>
+</head>
+<body>
 
-	
+<div id="gameContainer"></div>
 
-	<!-- Google tag (gtag.js) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-GXS04HS5MX"></script>
-	<script>
-	  window.dataLayer = window.dataLayer || [];
-	  function gtag(){dataLayer.push(arguments);}
-	  gtag('js', new Date());
+<div id="loading">
+    <div id="status">Downloading Highway Traffic...</div>
+    <div id="progress"><div id="bar"></div></div>
+</div>
 
-	  gtag('config', 'G-GXS04HS5MX');
-	</script>
-	
+<script>
+const BASE =
+    "https://raw.githubusercontent.com/wgfwpnew/assetsasd/d539dfff216efac7eb9e2ef315cec5a9627f8bc3/highwaytraffic/Build/";
 
-	<script type="text/javascript" async>
-		!function(e, t) {
-			var a = e.createElement("script"),
-				m = e.getElementsByTagName("script")[0];
+const statusText = document.getElementById("status");
+const bar = document.getElementById("bar");
 
-			a.async = 1;
-			a.src = t;
+function progress(value, message) {
+    bar.style.width = `${value * 100}%`;
+    statusText.textContent = message;
+}
 
-			a.onload = function() {
-				console.log("Dynamic script loaded wg");
-				if (typeof window.syncPromoManager === "function") window.syncPromoManager(false);
-				window.wgLoaded = 1;
-			};
+async function download(name) {
+    const response = await fetch(BASE + name);
 
-			a.onerror = function() {
-				console.error("Failed to load wg");
-				if (typeof window.syncPromoManager === "function") window.syncPromoManager(true);
-				window.wgLoaded = 2;
-			};
-
-			m.parentNode.insertBefore(a, m);
-		}(document, "https://universal.wgplayer.com/tag/?lh=" + window.location.hostname + "&wp=" + window.location.pathname + "&ws=" + window.location.search);
-	</script>
-	
-
-	<script>
-	
-	function SubmitLeaderboardScore(newScore)
-	{
-		
-	}
-	
-	function GetLeaderboardEntries()
-	{
-		
-	}
-	
-	function InitApi(_appId) 
-    {
-		var dateNow = new Date();
-		var secondsSinceEpoch = Math.round(dateNow.getTime() / 1000);
-		
-		console.log('InitApi');
-		
-		window.callTime = secondsSinceEpoch - 181;
+    if (!response.ok) {
+        throw new Error(
+            `HTTP ${response.status}: ${name}`
+        );
     }
-	
-	function InitExternEval(_appId) 
-    {
-		console.log("InitExternEval");
-		
-		ExternEval();
-    }
-    
-    function ExternEval() 
-    {
-		console.log("ExternEval");
-		
-		var dateNow = new Date();
-		var secondsSinceEpoch = Math.round(dateNow.getTime() / 1000);
-		
-		if (window.callTime != undefined && 
-			secondsSinceEpoch - window.callTime > 180)
-		{
-			console.log('ExternEval 2');
-			
-			window.callTime = secondsSinceEpoch;
-			
-			if (typeof preroll !== 'undefined')
-			{
-				if (window[preroll.config.loaderObjectName] != undefined)
-				{
-					gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onOpen');
-				
-					try {
-						window[preroll.config.loaderObjectName].refetchAd(ExternEvalResumeGame);
-					}
-					catch(err) {
-						console.log(err.message);
-						gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-					}
-				}
-			}
-		}
-		
-    }
-	
-	function ExternEvalResumeGame()
-	{
-		console.log("ExternEvalResumeGame");
-	
-		gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-	}
-	
-	function PreloadRewarded() 
-	{
-		console.log("PreloadRewarded");
-	
-		if (window.rewardedCallbacks == undefined)
-		{
-			window.rewardedCallbacks = true;
-			
-			try {
-				window[window.preroll.config.loaderObjectName].registerRewardCallbacks({
-					onReady:RewardedReady, 
-					onSuccess:RewardedSuccess, 
-					onFail:RewardedFail,
-					onClose:RewardedClose
-				});
-			}
-			catch(err) {
-				console.log(err.message);
-			}
-		}
-	}
-		
-	function ShowRewarded() 
-	{
-		console.log("ShowRewarded");
-	
-		if (typeof preroll !== 'undefined')
-		{
-			if (window.rewardedCallbacks == undefined)
-			{
-				PreloadRewarded();
-			}
-		
-			if (window[preroll.config.loaderObjectName] != undefined)
-			{
-				gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onOpen');
-			
-				try {
-					window[preroll.config.loaderObjectName].showRewardAd();
-				}
-				catch(err) {
-					console.log(err.message);
-					gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-				}
-			}
-		}
-	
-	}
-	
-	function RewardedReady()
-	{
-		console.log("RewardedReady");
-		
-		if (window.rewardedCount == undefined)
-		{
-			window.rewardedCount = 1;
-			window.gameInstance.SendMessage('FreezeNovaAPI', 'RewardedReady');
-		}
-		else{
-			window.rewardedCount = window.rewardedCount + 1;
-			//setTimeout(function(){ window.gameInstance.SendMessage('FreezeNovaAPI', 'RewardedReady'); }, 30000);
-			window.gameInstance.SendMessage('FreezeNovaAPI', 'RewardedReady');
-		}
-		
-	}
-	
-	function RewardedSuccess()
-	{
-		console.log("RewardedSuccess");
-		gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'RewardedOnRewarded');
-		//gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-	}
-	
-	function RewardedFail()
-	{
-		console.log("RewardedFail");
-		gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'RewardedOnFail');
-		//gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-	}
-	
-	function RewardedClose()
-	{
-		console.log("RewardedClose");
-		gameInstance.SendMessage('FreezeNovaAPI', 'AdMessage', 'onClose');
-	}
-	
-	InitApi(0);
-	
-	
-	</script>
 
-	
-	<script>
-	
-	function FitScreen(){
-       var w = 960;
-       var h = 540;
-	   
-       var availWidth = window.innerWidth;
-       var availHeight = window.innerHeight;
-	   
-       var canvas = document.getElementById("#canvas");
-       if(availWidth/availHeight>w/h){
-         height = availHeight;
-         width = (height*w/h);
-      }else{
-         width = availWidth;
-         height = width*h/w;
-      }
-	  
-      //canvas.width = width;
-      //canvas.height = height;
-	  
-       document.getElementById("gameContainer").style.width=width + "px";
-       document.getElementById("gameContainer").style.height=height + "px";
-	   
-    }
-	
-	var gameInstance = UnityLoader.instantiate("gameContainer", "Build/game.json", {onProgress: UnityProgress});
-	
-	</script>
+    return response.arrayBuffer();
+}
 
-  </head>
-  <body onfocus="FitScreen();" onload="FitScreen();" onresize="FitScreen();" style="width:100%; height:100%">
-    <div class="webgl-content">
-      <div id="gameContainer" style="width: auto; height: auto"></div>
-    </div>
-  </body>
+async function blobURL(name, type) {
+    const bytes = await download(name);
+
+    return URL.createObjectURL(
+        new Blob([bytes], { type })
+    );
+}
+
+function loadScript(url) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => reject(
+            new Error("UnityLoader failed to load")
+        );
+
+        document.head.appendChild(script);
+    });
+}
+
+var gameInstance;
+
+// Offline callbacks. Online features are unavailable.
+function SubmitLeaderboardScore() {}
+function GetLeaderboardEntries() {}
+function InitApi() {}
+function InitExternEval() {}
+function ExternEval() {}
+function PreloadRewarded() {}
+
+function ShowRewarded() {
+    if (gameInstance) {
+        gameInstance.SendMessage(
+            "FreezeNovaAPI",
+            "AdMessage",
+            "RewardedOnFail"
+        );
+    }
+}
+
+async function start() {
+    try {
+        let completed = 0;
+
+        const files = [
+            ["game.data.unityweb", "application/octet-stream"],
+            ["game.wasm.code.unityweb", "application/octet-stream"],
+            ["game.wasm.framework.unityweb", "application/octet-stream"],
+            ["UnityLoader.js", "application/javascript"]
+        ];
+
+        const urls = await Promise.all(
+            files.map(async ([name, type]) => {
+                const url = await blobURL(name, type);
+
+                completed++;
+
+                progress(
+                    completed / files.length * 0.6,
+                    `Downloaded ${completed}/${files.length} files`
+                );
+
+                return url;
+            })
+        );
+
+        const manifest = JSON.parse(
+            new TextDecoder().decode(
+                await download("game.json")
+            )
+        );
+
+        manifest.dataUrl = urls[0];
+        manifest.wasmCodeUrl = urls[1];
+        manifest.wasmFrameworkUrl = urls[2];
+
+        const manifestURL = URL.createObjectURL(
+            new Blob(
+                [JSON.stringify(manifest)],
+                { type: "application/json" }
+            )
+        );
+
+        progress(0.65, "Starting Unity...");
+
+        await loadScript(urls[3]);
+
+        gameInstance = UnityLoader.instantiate(
+            "gameContainer",
+            manifestURL,
+            {
+                onProgress(instance, value) {
+                    progress(
+                        0.65 + value * 0.35,
+                        `Loading Unity (${Math.round(value * 100)}%)`
+                    );
+
+                    if (value >= 1) {
+                        document.getElementById(
+                            "loading"
+                        ).style.display = "none";
+                    }
+                }
+            }
+        );
+
+    } catch (error) {
+        console.error(error);
+        statusText.textContent = error.message;
+        statusText.style.color = "#ff7777";
+    }
+}
+
+start();
+</script>
+</body>
 </html>
