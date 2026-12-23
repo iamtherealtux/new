@@ -92,7 +92,7 @@ function createUnityInstance(t, n, d) {
   e(n, "productVersion", "1.0"),
   n))
     l[o] = n[o];
-  l.streamingAssetsUrl = new URL(l.streamingAssetsUrl, document.URL).href;
+  l.streamingAssetsUrl = new URL(l.streamingAssetsUrl, document.baseURI).href;
   var i = l.disabledCanvasEvents.slice();
   function a(e) {
     e.preventDefault();
